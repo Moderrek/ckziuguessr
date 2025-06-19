@@ -1,20 +1,24 @@
 {
   "name": "backend",
   "version": "1.0.0",
-
   "private": true,
-
   "author": "Tymon Woźniak",
   "keywords": [
-    "server", "backend", "api"
+    "server",
+    "backend",
+    "api"
   ],
-
   "main": "server.js",
   "scripts": {
     "serve": "node server.js"
   },
-  
   "dependencies": {
-    "express": "^5.1.0"
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "uuid": "^11.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^24.0.3"
   }
 }

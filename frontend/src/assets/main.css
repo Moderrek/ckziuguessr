@@ -1,9 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+.font-poppins {
+  font-family: 'Poppins', sans-serif;
+}
+
 body {
-  @apply min-h-screen w-full m-0 p-0 bg-[#10101c];
+  @apply min-h-screen w-full m-0 p-0;
   -webkit-font-smoothing: antialiased;
 }
 

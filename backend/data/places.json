@@ -1,0 +1,80 @@
+[
+  {
+    "name": "Drzwi obok bramy",
+    "x": 780,
+    "y": 4,
+    "file": "drzwi_obok_bramy.jpg"
+  },
+  {
+    "name": "Wnęka obok bramy",
+    "x": 695,
+    "y": 32,
+    "file": "wneka_obok_bramy.jpg"
+  },
+  {
+    "name": "Transformator",
+    "x": 80,
+    "y": 437,
+    "file": "transformator.jpg"
+  },
+  {
+    "name": "Progress",
+    "x": 163,
+    "y": 436,
+    "file": "progress.jpg"
+  },
+  {
+    "name": "Siłownia od płotków",
+    "x": 326,
+    "y": 315,
+    "file": "silownia_od_plotkow.jpg"
+  },
+  {
+    "name": "Plotek silownia",
+    "x": 353,
+    "y": 295,
+    "file": "plotek_silownia.jpg"
+  },
+  {
+    "name": "Toaleta Liście",
+    "x": 530,
+    "y": 180,
+    "file": "toaleta_liscie.jpg"
+  },
+  {
+    "name": "Budka",
+    "x": 646,
+    "y": 168,
+    "file": "budka.jpg"
+  },
+  {
+    "name": "Gaśnica Toaleta Damska 2 piętro",
+    "x": 546,
+    "y": 118,
+    "file": "kokos_gasnica_toaleta_damska.jpg"
+  },
+  {
+    "name": "Gaśnica Toaleta Męska 2 piętro",
+    "x": 551,
+    "y": 493,
+    "file": "braz_gasnica_toaleta_meska.jpg"
+  },
+  {
+    "name": "Dziwne Drzwi",
+    "x": 520,
+    "y": 525,
+    "file": "dziwne_drzwi.jpg"
+  },
+  {
+    "name": "Kaloryfer",
+    "x": 519,
+    "y": 493,
+    "file": "kaloryfer.jpg"
+  },
+  {
+    "name": "Strzelnica",
+    "x": 536,
+    "y": 520,
+    "file": "strzelnica.jpg"
+  }
+]
