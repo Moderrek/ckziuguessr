@@ -11,7 +11,7 @@ import LinkIcon from "@/icons/LinkIcon.vue";
 
 <template>
   <div class="fixed top-0 left-0 h-screen w-screen -z-10">
-    <img :src="Background" class="w-full h-full -z-10 object-cover" alt="">
+    <img :src="Background" class="w-full h-full -z-10 object-cover" alt="" loading="lazy">
   </div>
 
   <header class="bg-white shadow-md rounded-b-3xl px-6 py-4 max-w-4xl mx-auto border-2 border-gray-200">
@@ -73,11 +73,11 @@ import LinkIcon from "@/icons/LinkIcon.vue";
       <p class="text-gray-700 leading-relaxed">Poniżej kilka zdjęć z różnych miejsc w naszej szkole:</p>
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-4">
         <img :src="Galeria1" class="rounded-2xl shadow-sm hover:scale-105 transition h-full object-cover"
-             alt="Zdjęcie 1"/>
+             alt="Zdjęcie 1" loading="lazy"/>
         <img :src="Galeria2" class="rounded-2xl shadow-sm hover:scale-105 transition h-full object-cover"
-             alt="Zdjęcie 1"/>
+             alt="Zdjęcie 1" loading="lazy"/>
         <img :src="Galeria3" class="rounded-2xl shadow-sm hover:scale-105 transition h-full object-cover"
-             alt="Zdjęcie 1"/>
+             alt="Zdjęcie 1" loading="lazy"/>
       </div>
     </section>
 
