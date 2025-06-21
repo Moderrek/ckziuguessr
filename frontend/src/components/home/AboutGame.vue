@@ -1,5 +1,6 @@
 <script setup>
 import GamepadIcon from "@/icons/GamepadIcon.vue";
+import StartGameButton from "@/components/StartGameButton.vue";
 </script>
 
 <template>
@@ -9,11 +10,5 @@ import GamepadIcon from "@/icons/GamepadIcon.vue";
     której Twoim zadaniem jest
     odgadnąć, gdzie na terenie naszej szkoły zostało wykonane zdjęcie. Zdobądź jak najwięcej punktów w pięciu
     rundach!</p>
-  <RouterLink to="/gra"
-              class="inline-block mt-4 px-6 py-3 bg-blue-500 text-white font-medium shadow-md hover:shadow-xl rounded-full hover:bg-blue-600 transition">
-    <div class="flex items-center justify-between gap-2">
-      <GamepadIcon class="h-6 w-6"/>
-      Rozpocznij grę
-    </div>
-  </RouterLink>
+  <StartGameButton/>
 </template>

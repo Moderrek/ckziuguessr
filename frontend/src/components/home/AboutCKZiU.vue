@@ -12,7 +12,7 @@ import LinkIcon from "@/icons/LinkIcon.vue";
     logistyka i wiele innych.</p>
   <p class="text-gray-700 leading-relaxed">To właśnie w tej szkole wykonano wszystkie zdjęcia użyte w tej grze.</p>
   <a href="https://cez.lodz.pl/"
-     class="inline-block mt-4 px-6 py-3 bg-amber-500 text-white font-medium shadow-md hover:shadow-lg rounded-full hover:bg-amber-600 transition">
+     class="inline-block mt-4 px-6 py-3 bg-gradient-to-t from-amber-600 to-95% to-amber-500  text-white font-medium shadow-md hover:shadow-xl rounded-full hover:bg-amber-700 hover:from-amber-700 hover:to-amber-600 transition-all duration-500">
     <div class="flex items-center justify-between gap-2">
       <LinkIcon class="h-6 w-6"/>
       Przejdź na stronę szkoły <i>cez.lodz.pl</i>
