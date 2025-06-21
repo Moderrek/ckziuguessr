@@ -1,9 +1,9 @@
 <script setup>
-import Background from "@/assets/background.jpg";
+import Background from "@/assets/background.webp";
 
-import Galeria1 from "@/assets/galeria1.jpg";
-import Galeria2 from "@/assets/galeria2.jpg";
-import Galeria3 from "@/assets/galeria3.jpg"
+import Galeria1 from "@/assets/galeria1.webp";
+import Galeria2 from "@/assets/galeria2.webp";
+import Galeria3 from "@/assets/galeria3.webp"
 
 import GamepadIcon from "@/icons/GamepadIcon.vue";
 import LinkIcon from "@/icons/LinkIcon.vue";

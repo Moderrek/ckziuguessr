@@ -13,6 +13,7 @@ const API_URL = `http://127.0.0.1:80`;
 
 const gameId = ref(null);
 const points = ref(0);
+const isGameEnded = ref(false);
 
 const placeId = ref(null);
 const roundNumber = ref(1);
@@ -28,6 +29,7 @@ onMounted(() => {
 function createGame() {
   axios.get(`${API_URL}/api/game/new`).then((res) => {
     gameId.value = res.data.gameId;
+    roundNumber.value = 1;
     console.log("Created new game: ", gameId.value);
 
     fetchCurrentRound();
@@ -42,7 +44,9 @@ function fetchCurrentRound() {
     isRoundEnded.value = false;
     points.value = 0;
     marker.value = null;
-    roundNumbersadasdsdadadasd
+    if (res.data.gameEnded) {
+      isGameEnded.value = true;
+    }
   });
 }
 
@@ -59,6 +63,10 @@ function submitRound() {
       y: res.data.placeY
     };
     points.value = res.data.points;
+    roundNumber.value++;
+    if (res.data.gameEnded) {
+      isGameEnded.value = true;
+    }
   });
 }
 
@@ -67,6 +75,7 @@ function handleSelected(event) {
 }
 
 const hovered = ref(false);
+
 function handleHovered(event) {
   hovered.value = event;
 }
@@ -93,9 +102,11 @@ onUnmounted(() => {
 
 <template>
   <header class="h-14 flex flex-row select-none">
-    <div class="h-12 w-1/3 bg-zinc-950 flex items-center">
-      <LogoIcon class="h-10 w-10 ml-2"/>
-      <h1 class="text-white font-bold font-sans text-xl ml-1 font-poppins">CKZiU Guessr</h1>
+    <div class="h-12 w-1/3 bg-zinc-950">
+      <RouterLink to="/" class="flex items-center flex-row mt-1 ">
+        <LogoIcon class="h-10 w-10 ml-2"/>
+        <h1 class="text-white font-bold font-sans text-xl ml-1 font-poppins hover:underline">CKZiU Guessr</h1>
+      </RouterLink>
     </div>
     <div class="flex-1 bg-zinc-900 h-16 rounded-b-xl flex items-center justify-center">
       <h1 class="text-2xl font-bold text-white">{{ points }} / 5,000 punktów</h1>
@@ -116,29 +127,51 @@ onUnmounted(() => {
     <MapHolder @hovered="handleHovered">
       <Map @selected="handleSelected" :can-mark="!isRoundEnded"/>
       <Marker v-if="marker" :x="marker.x" :y="marker.y" :hovered="hovered" color="#FF0000"/>
-      <Marker v-if="isRoundEnded && markerCorrect" :y="markerCorrect.y" :x="markerCorrect.x" :hovered="hovered" color="#00FF00"/>
-      <DashedLine v-if="isRoundEnded && marker && markerCorrect" :y2="markerCorrect.y" :x2="markerCorrect.x" :y1="marker.y"
+      <Marker v-if="isRoundEnded && markerCorrect" :y="markerCorrect.y" :x="markerCorrect.x" :hovered="hovered"
+              color="#00FF00"/>
+      <DashedLine v-if="isRoundEnded && marker && markerCorrect" :y2="markerCorrect.y" :x2="markerCorrect.x"
+                  :y1="marker.y"
                   :x1="marker.x" :hovered="hovered"/>
       <p v-if="!hovered" class="mt-4 bg-indigo-100 rounded-full px-2 py-1 text-center">Najedź na mapę, aby zaznaczyć
         lokację</p>
     </MapHolder>
 
-    <div v-if="marker" class="absolute bottom-0 right-0 p-8 flex flex-row gap-4 items-center justify-center">
-      <p class="text-white drop-shadow-lg font-bold text-2xl">Zatwierdź lokację</p>
-      <button
-          class="bg-indigo-600 border-2 border-indigo-700 h-20 w-20 rounded-full flex items-center justify-center text-4xl font-bold text-white drop-shadow-lg"
-          @click="submitRound">
-        <ArrowIcon class="m-0 p-0"/>
+    <!--    <div v-if="marker" class="absolute bottom-0 right-0 p-8 flex flex-row gap-4 items-center justify-center">-->
+    <!--      <p class="text-white drop-shadow-lg font-bold text-2xl">Zatwierdź lokację</p>-->
+    <!--      <button-->
+    <!--          class="bg-indigo-600 border-2 border-indigo-700 h-20 w-20 rounded-full flex items-center justify-center text-4xl font-bold text-white drop-shadow-lg"-->
+    <!--          @click="submitRound">-->
+    <!--        <ArrowIcon class="m-0 h-20 w-20 p-0"/>-->
+    <!--      </button>-->
+    <!--    </div>-->
+
+    <div class="absolute bottom-0 right-0 p-8 flex flex-col-reverse gap-4">
+      <p v-if="!isRoundEnded" class="text-gray-800 bg-indigo-100 px-2 py-1 text-center rounded-full">Runda trwa...</p>
+      <button v-if="marker && !isRoundEnded"
+              class="rounded-full bg-gradient-to-b from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 px-12 py-4 font-semibold text-xl text-white shadow-md hover:shadow-xl transition-all duration-200"
+              @click="submitRound">Zatwierdź lokalizację
       </button>
+      <button v-if="isRoundEnded"
+              class="rounded-full bg-gradient-to-b from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-12 py-4 font-semibold text-xl text-white shadow-md hover:shadow-xl transition-all duration-200"
+              @click="fetchCurrentRound">Następna runda
+      </button>
+
+      <button v-if="isGameEnded"
+              class="rounded-full bg-gradient-to-b from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-12 py-4 font-semibold text-xl text-white shadow-md hover:shadow-xl transition-all duration-200"
+              @click="createGame">Rozpocznij nową grę
+      </button>
+
+
     </div>
 
     <div class="absolute top-0 left-0">
-      <p class="text-white drop-shadow font-bold text-4xl ml-4 mt-2"><span class="text-5xl">1 </span>/ 5</p>
+      <p class="text-white drop-shadow font-bold text-4xl ml-4 mt-2"><span
+          class="text-5xl">{{ roundNumber + ' ' }}</span>/ 5</p>
     </div>
 
-    <button class="ml-60 bg-indigo-500 disabled:opacity-60 text-white px-4 py-2 rounded-md" @click="fetchCurrentRound">
-      Fetchuj
-    </button>
+    <!--    <button class="ml-60 bg-indigo-500 disabled:opacity-60 text-white px-4 py-2 rounded-md" @click="fetchCurrentRound">-->
+    <!--      Fetchuj-->
+    <!--    </button>-->
     <!--    <button class="bg-red-500 disabled:opacity-60 text-white px-4 py-2 rounded-md" :disabled="isRoundEnded" @click="sendMarker">Koniec</button>-->
   </main>
 </template>
