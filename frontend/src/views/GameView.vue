@@ -39,7 +39,7 @@ function fetchCurrentRound() {
   console.log("Fetching current round");
   axios.get(`${API_URL}/api/game/${gameId.value}/round`).then((res) => {
     console.log("Current round: ", res.data);
-    placeId.value = res.data.id;
+    placeId.value = res.data.placeId;
     isRoundEnded.value = false;
     points.value = 0;
     marker.value = null;
@@ -119,7 +119,7 @@ onUnmounted(() => {
     </div>
   </header>
   <img v-if="placeId" class="absolute top-0 left-0 w-screen h-screen z-[-999] object-cover select-none"
-       :src="`${API_URL}/api/places/${placeId}`" alt="miejsce" draggable="false">
+       :src="`${API_URL}/api/resource/${placeId}`" alt="miejsce" draggable="false">
 
   <!--  During round  -->
   <main class="relative m-0 p-0">
