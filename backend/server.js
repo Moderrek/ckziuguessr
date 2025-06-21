@@ -36,6 +36,31 @@ function createApp(websiteRootDir) {
 
   const htmlFile = path.join(websiteRootDir, 'index.html');
 
+  app.get('/api/leaderboard', (req, res) => {
+    res.json([
+      {
+        "nickname": "MODERR",
+        "score": Math.floor(25000 * Math.random())
+      },
+      {
+        "nickname": "MODERR",
+        "score": Math.floor(25000 * Math.random())
+      },
+      {
+        "nickname": "MODERR",
+        "score": Math.floor(25000 * Math.random())
+      },
+      {
+        "nickname": "MODERR",
+        "score": Math.floor(25000 * Math.random())
+      },
+      {
+        "nickname": "MODERR",
+        "score": Math.floor(25000 * Math.random())
+      }
+    ]);
+  });
+
   app.get('/api/game/new', (req, res) => {
     const gameId = uuidv4();
 
