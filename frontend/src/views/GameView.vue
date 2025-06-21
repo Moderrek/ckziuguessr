@@ -6,10 +6,9 @@ import Marker from "@/components/Marker.vue";
 import Map from "@/components/Map.vue";
 import DashedLine from "@/components/DashedLine.vue";
 import ClockIcon from "@/icons/ClockIcon.vue";
-import ArrowIcon from "@/icons/ArrowIcon.vue";
 import LogoIcon from "@/icons/LogoIcon.vue";
 
-const API_URL = `http://127.0.0.1:80`;
+import { API_URL } from "@/constants";
 
 const gameId = ref(null);
 const points = ref(0);
