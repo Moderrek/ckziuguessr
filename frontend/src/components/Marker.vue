@@ -11,7 +11,7 @@ const props = defineProps({
     required: true
   },
   size: {
-    type: Number,
+    type: String,
     required: true
   },
   color: {

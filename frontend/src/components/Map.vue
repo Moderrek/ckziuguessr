@@ -65,8 +65,9 @@ onMounted(() => {
 </script>
 
 <template>
-  <img ref="mapImage" :src="CkziuPlan" class="w-full h-full select-none z-0 drop-shadow-xl aspect-[4/3]" draggable="false" @click="handle"
-       alt="plan szkoly"/>
+  <img ref="mapImage" :src="CkziuPlan" class="w-full h-full select-none z-0 drop-shadow-xl aspect-[4/3]"
+       draggable="false" @click="handle"
+       alt="plan szkoły" loading="lazy"/>
 </template>
 
 <style scoped>

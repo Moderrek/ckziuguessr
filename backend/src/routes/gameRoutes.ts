@@ -1,7 +1,8 @@
 import {Router} from 'express';
-import {createGame, deleteGame, getGame} from "../game";
+import {calculatePoints, createGame, deleteGame, getGame} from "../game";
 import logger from "../utils/logger";
 import places from "../../data/places.json";
+import {MAX_POINTS_PER_ROUND} from "@/src/constants";
 
 const router = Router();
 
@@ -47,10 +48,17 @@ router.get('/:id/round', (req, res) => {
   }
 
   const round = game.rounds[game.currentRound];
+  if (round.startedAt === -1) {
+    logger.info(`New round started`);
+    round.startedAt = Date.now();
+  }
+
   res.json({
     gameId: game.id,
-    placeId: round.place_id,
-    points: round.points
+    roundNumber: game.currentRound + 1,
+    placeId: round.placeId,
+    points: round.points,
+    ends: round.startedAt + 30000,
   });
 });
 
@@ -68,7 +76,17 @@ router.post('/:id/round', (req, res) => {
   }
 
   const gameRound = game.rounds[game.currentRound];
-  const place = places[gameRound.place_id];
+
+  // Round was not fetched
+  if (gameRound.startedAt === -1) {
+    logger.warn(`Tried to submit round without fetching before`);
+    res.sendStatus(404);
+    return;
+  }
+  const elapsed = Date.now() - gameRound.startedAt;
+  logger.info(`Elapsed round for ${elapsed}ms`);
+
+  const place = places[gameRound.placeId];
 
   if (x === null || x === undefined || x === 'null' || x === 'undefined') {
     game.currentRound++;
@@ -76,6 +94,7 @@ router.post('/:id/round', (req, res) => {
       points: 0,
       placeX: place.x,
       placeY: place.y,
+      time: elapsed,
     });
     return;
   }
@@ -85,6 +104,7 @@ router.post('/:id/round', (req, res) => {
       points: 0,
       placeX: place.x,
       placeY: place.y,
+      time: elapsed,
     });
     return;
   }
@@ -101,11 +121,13 @@ router.post('/:id/round', (req, res) => {
   }
 
   const pixelDistance = Math.hypot(place.x - markerX, place.y - markerY);
-  const meterDistance = pixelDistance / 7;
-  const points = Math.min(5000, Math.ceil(5000 * Math.exp(-((meterDistance - 2) / 13))));
+  const meterDistance = pixelDistance / 7; // on map 7 pixels is 1 meter
+
+  const points = calculatePoints(meterDistance);
 
   gameRound.points = points;
   game.totalPoints += points;
+
   game.currentRound++;
 
   let gameEnded = game.currentRound >= 5;
@@ -118,11 +140,11 @@ router.post('/:id/round', (req, res) => {
       placeY: place.y,
       meterDistance: meterDistance,
       gameEnded: true,
-      totalPoints: game.totalPoints
+      totalPoints: game.totalPoints,
+      time: elapsed,
     });
 
-    deleteGame(id);
-    logger.info("Game Deleted", id);
+    logger.info("Game Ended", id);
     return;
   }
   res.json({
@@ -130,8 +152,47 @@ router.post('/:id/round', (req, res) => {
     placeX: place.x,
     placeY: place.y,
     meterDistance: meterDistance,
+    time: elapsed,
   });
 });
 
+router.post('/:id', (req, res) => {
+  const {id} = req.params;
+  if (!id) {
+    res.sendStatus(404);
+    return;
+  }
+  const game = getGame(id);
+  if (!game) {
+    res.sendStatus(404);
+    return;
+  }
+  const {nickname} = req.body;
+  if (!nickname) {
+    res.sendStatus(404);
+    return;
+  }
+  let nick = nickname.trimEnd().trimStart();
+  if (nick.length < 4) {
+    res.json({
+      success: false,
+      message: "Nazwa musi mieć conajmniej 4 znaki!"
+    });
+    return;
+  }
+  if (nick.length > 25) {
+    res.json({
+      success: false,
+      message: "Nazwa nie może przekraczać 25 znaków!"
+    });
+    return;
+  }
+
+  console.log(game.totalPoints, nick);
+  res.json({
+    success: true,
+    message: `Zapisano grę o wyniku ${game.totalPoints}`
+  });
+})
 
 export default router;

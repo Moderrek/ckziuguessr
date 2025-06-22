@@ -1,9 +1,10 @@
 import {v4 as uuidv4} from 'uuid';
 import places from '../data/places.json';
-import {MAX_ROUNDS} from "./constants";
+import {MAX_POINTS_PER_ROUND, MAX_ROUNDS} from "./constants";
 
 export interface GameRound {
-  place_id: number;
+  placeId: number;
+  startedAt: number;
   points: number;
 }
 
@@ -11,6 +12,7 @@ export type GameId = string;
 
 export interface Game {
   id: GameId;
+  createdAt: number;
   rounds: GameRound[];
   currentRound: number;
   totalPoints: number;
@@ -22,12 +24,14 @@ export function createGame(): Game {
   const id: GameId = uuidv4();
 
   const rounds: GameRound[] = Array.from({length: MAX_ROUNDS}, () => ({
-    place_id: Math.floor(Math.random() * places.length),
-    points: 0
+    placeId: Math.floor(Math.random() * places.length),
+    startedAt: -1,
+    points: -1
   }));
 
   const game: Game = {
     id,
+    createdAt: Date.now(),
     rounds,
     currentRound: 0,
     totalPoints: 0
@@ -48,4 +52,9 @@ export function isGameExists(id: string): boolean {
 
 export function getGame(id: string): Game | undefined {
   return games.get(id);
+}
+
+export function calculatePoints(meterDistance: number) {
+  const exp = Math.exp(-((meterDistance - 2) / 13));
+  return Math.min(MAX_POINTS_PER_ROUND, Math.ceil(MAX_POINTS_PER_ROUND * exp));
 }

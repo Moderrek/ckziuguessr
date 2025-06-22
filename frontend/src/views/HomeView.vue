@@ -5,13 +5,15 @@ import GameGoal from "@/components/home/GameGoal.vue";
 import AboutCKZiU from "@/components/home/AboutCKZiU.vue";
 import HomeGallery from "@/components/home/HomeGallery.vue";
 import HomeBackground from "@/components/home/HomeBackground.vue";
+import LogoIcon from "@/icons/LogoIcon.vue";
 </script>
 
 <template>
   <HomeBackground/>
 
   <header class="bg-white shadow-md rounded-b-3xl px-6 py-4 max-w-4xl mx-auto border-2 border-gray-200">
-    <h1 class="text-4xl font-bold text-center text-blue-600">CKZiU Guessr</h1>
+    <h1 class="text-4xl font-bold text-center text-blue-600 flex flex-row gap-2">
+      <LogoIcon class="w-10 h-10"/> CKZiU Guessr</h1>
     <p class="text-center text-gray-500 mt-1">Zgadnij miejsce na terenie szkoły</p>
   </header>
 

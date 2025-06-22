@@ -18,30 +18,29 @@ const props = defineProps({
     type: Number,
     required: true
   },
-  hovered: {
-    type: Boolean,
-    default: false
+  mapWidth: {
+    type: Number,
+    required: true
+  },
+  mapHeight: {
+    type: Number,
+    required: true
   }
 });
 
 const left = computed(() => {
-  const mul = props.hovered ? 800 : 320;
-  return `${props.x1 / 800 * mul}px`;
+  return `${props.x1 / 800 * props.mapWidth}px`;
 })
 
 const top = computed(() => {
-  const mul = props.hovered ? 600 : 240;
-  return `${props.y1 / 600 * mul}px`;
+  return `${props.y1 / 600 * props.mapHeight}px`;
 })
 
 const style = computed(() => {
-  const mulX = props.hovered ? 800 : 320;
-  const mulY = props.hovered ? 600 : 240;
-
-  const x1 = props.x1 / 800 * mulX;
-  const y1 = props.y1 / 600 * mulY;
-  const x2 = props.x2 / 800 * mulX;
-  const y2 = props.y2 / 600 * mulY;
+  const x1 = props.x1 / 800 * props.mapWidth;
+  const y1 = props.y1 / 600 * props.mapHeight;
+  const x2 = props.x2 / 800 * props.mapWidth;
+  const y2 = props.y2 / 600 * props.mapHeight;
 
   const length = Math.hypot(x2 - x1, y2 - y1);
   const angle = Math.atan2(y2 - y1, x2 - x1) * (180 / Math.PI);
