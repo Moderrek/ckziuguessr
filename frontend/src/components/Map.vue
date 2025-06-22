@@ -1,6 +1,6 @@
 <script setup>
 import CkziuPlan from "@/assets/plan.png";
-import {ref} from "vue";
+import {nextTick, onMounted, ref} from "vue";
 
 const props = defineProps({
   canMark: {
@@ -9,7 +9,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['selected']);
+const emit = defineEmits(['selected', 'mapSize']);
 
 const marker = ref({
   x: 0,
@@ -38,10 +38,34 @@ function handle(e) {
     y: Math.round(y)
   });
 }
+
+const mapImage = ref(null);
+const mapWidth = ref(0);
+const mapHeight = ref(0);
+
+function updateMapSize() {
+  if (!mapImage.value) return;
+  const rect = mapImage.value.getBoundingClientRect();
+  mapWidth.value = rect.width;
+  mapHeight.value = rect.height;
+
+  emit('mapSize', {
+    width: mapWidth.value,
+    height: mapHeight.value
+  });
+}
+
+onMounted(() => {
+  nextTick(() => {
+    updateMapSize();
+    window.addEventListener('resize', updateMapSize);
+  })
+});
+
 </script>
 
 <template>
-  <img ref="mapImage" :src="CkziuPlan" class="w-full h-full select-none z-0 drop-shadow-xl" draggable="false" @click="handle"
+  <img ref="mapImage" :src="CkziuPlan" class="w-full h-full select-none z-0 drop-shadow-xl aspect-[4/3]" draggable="false" @click="handle"
        alt="plan szkoly"/>
 </template>
 
