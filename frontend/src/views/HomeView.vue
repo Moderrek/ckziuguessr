@@ -6,14 +6,18 @@ import AboutCKZiU from "@/components/home/AboutCKZiU.vue";
 import HomeGallery from "@/components/home/HomeGallery.vue";
 import HomeBackground from "@/components/home/HomeBackground.vue";
 import LogoIcon from "@/icons/LogoIcon.vue";
+import Header from "@/components/Header.vue";
 </script>
 
 <template>
   <HomeBackground/>
 
-  <header class="bg-white shadow-md rounded-b-3xl px-6 py-4 max-w-4xl mx-auto border-2 border-gray-200">
+  <Header/>
+  <header class="bg-white shadow-md rounded-b-3xl px-6 py-4 max-w-4xl mx-auto border-2 border-t-0 border-gray-200">
     <h1 class="text-4xl font-bold text-center text-blue-600 flex flex-row gap-2">
-      <LogoIcon class="w-10 h-10"/> CKZiU Guessr</h1>
+      <LogoIcon class="w-10 h-10"/>
+      CKZiU Guessr
+    </h1>
     <p class="text-center text-gray-500 mt-1">Zgadnij miejsce na terenie szkoły</p>
   </header>
 
@@ -41,7 +45,8 @@ import LogoIcon from "@/icons/LogoIcon.vue";
 
   <footer class="w-full bg-blue-50 rounded-t-3xl shadow-md p-6 text-center mt-6 border-2 border-gray-200">
     <p>CKZiU Guesser © 2025</p>
-    <p>Stworzone przez pasjonata informatyki jako projekt edukacyjny.</p>
+    <p>Stworzone przez <a href="https://github.com/Moderrek" target="_blank" class="underline">Tymona Woźniaka</a>
+      (ucznia CKZiU) jako projekt edukacyjny.</p>
     <p>Nieoficjalna gra oparta o zdjęcia zrobione na terenie szkoły.</p>
   </footer>
 </template>

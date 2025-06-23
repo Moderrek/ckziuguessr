@@ -9,6 +9,9 @@ import path from "path";
 export function createApp(websiteRootDir: string): express.Express {
   const app = express();
 
+  // Remove X-Powered-By: Express
+  app.disable('x-powered-by');
+
   app.use(json());
   app.use(cors());
 

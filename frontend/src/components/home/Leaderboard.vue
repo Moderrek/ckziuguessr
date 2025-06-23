@@ -1,7 +1,15 @@
 <script lang="ts" setup>
-import {onMounted, ref} from "vue";
+import {onBeforeUnmount, onMounted, ref} from "vue";
 import axios from "axios";
 import {API_URL} from "@/constants";
+
+const props = defineProps({
+  refresh: {
+    type: Boolean,
+    required: false,
+    default: false
+  }
+});
 
 type LeaderboardEntry = {
   nickname: string;
@@ -9,19 +17,31 @@ type LeaderboardEntry = {
 }
 
 const entries = ref<LeaderboardEntry[]>([]);
+const refreshInterval = ref(null);
+
+async function fetchLeaderboard() {
+  const response = await axios.get(`${API_URL}/api/leaderboard`);
+  if (!Array.isArray(response.data)) {
+    console.error("Received invalid leaderboard");
+    return;
+  }
+  entries.value = response.data;
+}
 
 onMounted(async () => {
-  try {
-    const response = await axios.get(`${API_URL}/api/leaderboard`);
-    if (!Array.isArray(response.data)) {
-      console.error("Received invalid leaderboard");
-      return;
-    }
-    entries.value = response.data;
-  } catch (error) {
-    console.error("Failed to fetch leaderboard", error);
+  await fetchLeaderboard();
+  if (props.refresh) {
+    refreshInterval.value = setInterval(fetchLeaderboard, 1000 * 60);
   }
 });
+
+onBeforeUnmount(() => {
+  if (refreshInterval.value) {
+    clearInterval(refreshInterval.value);
+  }
+});
+
+
 </script>
 
 <template>

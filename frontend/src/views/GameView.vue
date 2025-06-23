@@ -13,6 +13,9 @@ axios.defaults.headers.post['Accept'] = 'application/json';
 
 import {API_URL} from "@/constants";
 import GameTimer from "@/components/GameTimer.vue";
+import LinkIcon from "@/icons/LinkIcon.vue";
+import GamepadIcon from "@/icons/GamepadIcon.vue";
+import Spinner from "@/components/Spinner.vue";
 
 const gameId = ref(null);
 const points = ref(0);
@@ -54,6 +57,7 @@ async function createGame() {
   const data = response.data;
 
   gameId.value = data.gameId;
+  totalPoints.value = 0;
   roundNumber.value = 1;
   isGameEnded.value = false;
   savedScore.value = false;
@@ -161,6 +165,7 @@ const nickname = ref('');
 const savedScore = ref(false);
 const savingScore = ref(false);
 const savingScoreMessage = ref(null);
+
 async function saveScore() {
   savingScore.value = true;
   let response;
@@ -294,18 +299,20 @@ async function saveScore() {
       </div>
 
       <!-- Przycisk startowy -->
-      <div class="text-center">
+      <div class="text-center flex items-center justify-center">
         <button id="startGame"
                 :disabled="isApiFetching"
                 @click="createGame"
-                class="bg-green-600 hover:bg-green-700 disabled:bg-green-800 disabled:cursor-wait text-white text-lg px-6 py-3 rounded-full font-semibold transition-all duration-200">
+                class="bg-green-600 hover:bg-green-700 disabled:bg-green-800 disabled:cursor-wait text-white text-lg px-6 py-3 rounded-full font-semibold transition-all duration-200 flex flex-row items-center gap-1">
+          <GamepadIcon class="size-6"/>
           Rozpocznij grę
         </button>
       </div>
 
     </div>
 
-    <div v-if="isGameEnded" class="bg-white rounded-3xl shadow-2xl max-w-xl w-full p-8 space-y-6 border-4 border-blue-100 text-gray-800 animate-fade-in">
+    <div v-if="isGameEnded"
+         class="bg-white rounded-3xl shadow-2xl max-w-xl w-full p-8 space-y-6 border-4 border-blue-100 text-gray-800 animate-fade-in">
 
       <h2 class="text-3xl text-blue-600 font-bold text-center">Podsumowanie gry</h2>
 
@@ -333,11 +340,14 @@ async function saveScore() {
         <h3 class="font-semibold text-lg">Zapisz swój wynik:</h3>
         <input type="text" placeholder="Twoja nazwa"
                class="shadow appearance-none border  border-gray-400 hover:border-blue-500 rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none"
-               required minlength="4" maxlength="25" v-model="nickname"/>
-        <button :disabled="isApiFetching"
+               required minlength="4" maxlength="25" v-model="nickname" :disabled="savingScore || savedScore"/>
+        <button :disabled="savingScore || savedScore"
                 @click="saveScore"
-                class="rounded-full px-4 py-2 bg-blue-600 text-white font-semibold hover:bg-blue-700">Zapisz wynik
+                class="rounded-full px-4 py-2 bg-blue-600 text-white font-semibold hover:bg-blue-700 disabled:bg-blue-800 disabled:cursor-not-allowed flex items-center gap-2">
+          <Spinner :loading="savingScore" class="inline-block size-5"/>
+          {{ savingScore ? "Zapisywanie..." : (savedScore ? "Zapisano wynik" : "Zapisz wynik") }}
         </button>
+        <p v-if="savingScoreMessage" class="text-sm text-gray-800">{{ savingScoreMessage }}</p>
       </div>
 
       <div class="bg-blue-50 rounded-xl p-4 text-sm text-gray-700">
@@ -346,11 +356,18 @@ async function saveScore() {
 
 
       <!-- Przycisk startowy -->
-      <div class="text-center">
+      <div class="text-center flex flex-row justify-between">
+        <RouterLink id="homePage"
+                    to="/"
+                    class="bg-green-600 hover:bg-green-700 disabled:bg-green-800 disabled:cursor-wait text-white text-lg px-6 py-3 rounded-full font-semibold transition-all duration-200 flex flex-row items-center gap-1">
+          <LinkIcon class="size-6"/>
+          Strona główna
+        </RouterLink>
         <button id="startGame"
                 :disabled="isApiFetching"
                 @click="createGame"
-                class="bg-green-600 hover:bg-green-700 disabled:bg-green-800 disabled:cursor-wait text-white text-lg px-6 py-3 rounded-full font-semibold transition-all duration-200">
+                class="bg-green-600 hover:bg-green-700 disabled:bg-green-800 disabled:cursor-wait text-white text-lg px-6 py-3 rounded-full font-semibold transition-all duration-200 flex flex-row items-center gap-1">
+          <GamepadIcon class="size-6"/>
           Rozpocznij nową grę
         </button>
       </div>

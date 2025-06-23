@@ -1,8 +1,8 @@
 import {Router} from 'express';
-import {calculatePoints, createGame, deleteGame, getGame} from "../game";
+import {calculatePoints, createGame, getGame} from "../game";
 import logger from "../utils/logger";
 import places from "../../data/places.json";
-import {MAX_POINTS_PER_ROUND} from "@/src/constants";
+import {getDatabase} from "../db";
 
 const router = Router();
 
@@ -127,12 +127,10 @@ router.post('/:id/round', (req, res) => {
 
   gameRound.points = points;
   game.totalPoints += points;
-
   game.currentRound++;
 
   let gameEnded = game.currentRound >= 5;
 
-  console.log(game);
   if (gameEnded) {
     res.json({
       points: points,
@@ -144,9 +142,12 @@ router.post('/:id/round', (req, res) => {
       time: elapsed,
     });
 
+    game.removeAt = Date.now() + (1000 * 60 * 5); // remove after 5 minutes
+    console.log(game);
     logger.info("Game Ended", id);
     return;
   }
+  console.log(game);
   res.json({
     points: points,
     placeX: place.x,
@@ -156,7 +157,13 @@ router.post('/:id/round', (req, res) => {
   });
 });
 
-router.post('/:id', (req, res) => {
+router.post('/:id', async (req, res) => {
+  const db = await getDatabase();
+  if (!db) {
+    logger.error("Database not working");
+    res.sendStatus(500);
+    return;
+  }
   const {id} = req.params;
   if (!id) {
     res.sendStatus(404);
@@ -167,6 +174,14 @@ router.post('/:id', (req, res) => {
     res.sendStatus(404);
     return;
   }
+  if (game.isSaved) {
+    res.json({
+      success: false,
+      message: "Gra już jest zapisana"
+    });
+    return;
+  }
+
   const {nickname} = req.body;
   if (!nickname) {
     res.sendStatus(404);
@@ -188,7 +203,25 @@ router.post('/:id', (req, res) => {
     return;
   }
 
+  logger.info("Saving score to SQLite");
+  try {
+    await db.run(`INSERT INTO scores
+                VALUES (NULL, :name, :score)`, {
+      ':name': nick,
+      ':score': game.totalPoints,
+    });
+  } catch (e) {
+    logger.error("Failed to save score", e);
+    res.json({
+      success: false,
+      message: "Wystąpił problem po stronie serwera."
+    });
+    return;
+  }
+  logger.info("Saved");
   console.log(game.totalPoints, nick);
+
+  game.isSaved = true;
   res.json({
     success: true,
     message: `Zapisano grę o wyniku ${game.totalPoints}`

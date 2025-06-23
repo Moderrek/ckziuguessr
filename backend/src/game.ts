@@ -1,6 +1,7 @@
 import {v4 as uuidv4} from 'uuid';
 import places from '../data/places.json';
 import {MAX_POINTS_PER_ROUND, MAX_ROUNDS} from "./constants";
+import logger from "./utils/logger";
 
 export interface GameRound {
   placeId: number;
@@ -16,6 +17,8 @@ export interface Game {
   rounds: GameRound[];
   currentRound: number;
   totalPoints: number;
+  isSaved: boolean;
+  removeAt: number; // timestamp
 }
 
 export const games = new Map<GameId, Game>();
@@ -34,7 +37,9 @@ export function createGame(): Game {
     createdAt: Date.now(),
     rounds,
     currentRound: 0,
-    totalPoints: 0
+    totalPoints: 0,
+    isSaved: false,
+    removeAt: -1,
   };
 
   games.set(id, game);
@@ -57,4 +62,17 @@ export function getGame(id: string): Game | undefined {
 export function calculatePoints(meterDistance: number) {
   const exp = Math.exp(-((meterDistance - 2) / 13));
   return Math.min(MAX_POINTS_PER_ROUND, Math.ceil(MAX_POINTS_PER_ROUND * exp));
+}
+
+export function validateGames() {
+  const now = Date.now();
+  for (const id in games) {
+    const game = games.get(id);
+    if (!game) continue;
+    if (game.removeAt === -1) continue;
+    if (game.removeAt < now) continue;
+
+    deleteGame(id);
+    logger.info(`Game expired ${id} removed: ${game.id}`);
+  }
 }

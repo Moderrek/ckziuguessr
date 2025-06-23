@@ -17,6 +17,31 @@ const router = createRouter({
       // which is lazy-loaded when the route is visited.
       component: () => import('../views/GameView.vue'),
     },
+    {
+      path: '/ckziu',
+      name: 'ckziu',
+      component: () => import('../views/CKZiUView.vue'),
+    },
+    {
+      path: '/leaderboard',
+      name: 'leaderboard',
+      component: () => import('../views/LeaderboardView.vue'),
+    },
+    {
+      path: '/kontakt',
+      name: 'kontakt',
+      component: () => import('../views/KontaktView.vue'),
+    },
+    {
+      path: '/devlog',
+      name: 'devlog',
+      component: () => import('../views/DevLogView.vue'),
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'notfound',
+      component: () => import('../views/NotFound.vue'),
+    }
   ],
 })
 
