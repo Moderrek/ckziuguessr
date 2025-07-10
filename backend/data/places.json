@@ -147,7 +147,7 @@
     "name": "Wielkie Okno",
     "x": 533,
     "y": 58,
-    "file": "wielko_okno.jpg"
+    "file": "wielkie_okno.jpg"
   },
   {
     "name": "Stolik Drabina",
@@ -194,7 +194,7 @@
   {
     "name": "Korki",
     "x": 573,
-    "Y": 71,
+    "y": 71,
     "file": "korki.jpg"
   }
 ]

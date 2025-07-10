@@ -23,7 +23,12 @@ router.get('/:placeId', (req, res) => {
     return;
   }
 
-  logger.info(`Sending image: ${place.name}`);
+  logger.info(`Sending image for place: ${place.name}`);
+
+  // I assume the photos dont change
+  res.set('Last-Modified', fs.statSync(filePath).mtime.toUTCString());
+  res.set('Cache-Control', 'public, max-age=31536000, immutable'); // 1 year
+
   res.sendFile(filePath);
 })
 
