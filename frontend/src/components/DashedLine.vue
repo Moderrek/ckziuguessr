@@ -56,5 +56,5 @@ const style = computed(() => {
 </script>
 
 <template>
-  <div class="absolute border-dashed border-slate-950 border-2 origin-left z-10" :style="style"></div>
+  <div class="absolute border-dashed border-sky-500 border-2 origin-left z-10" :style="style"></div>
 </template>

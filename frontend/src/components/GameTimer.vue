@@ -9,7 +9,7 @@ const props = defineProps({
   }
 });
 
-const emit = defineEmits(['timerEnd']);
+const emit = defineEmits(['timer-end']);
 
 const secondsLeft = ref(0);
 const timerInterval = ref(null);
@@ -29,7 +29,7 @@ function updateSecondsLeft() {
   if (diff <= 0 && timerInterval.value) {
     clearInterval(timerInterval.value);
     timerInterval.value = null;
-    emit('timerEnd', {});
+    emit('timer-end');
   }
 }
 
