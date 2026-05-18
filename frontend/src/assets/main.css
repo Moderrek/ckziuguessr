@@ -3,25 +3,25 @@
 @tailwind utilities;
 
 @font-face {
-  font-family: 'Poppins';
-  src: url('/fonts/Poppins-Regular.woff2') format('woff2');
-  font-weight: normal;
-  font-display: swap;
+    font-family: 'Poppins';
+    src: url('/fonts/Poppins-Regular.woff2') format('woff2');
+    font-weight: normal;
+    font-display: swap;
 }
 
 .font-poppins {
-  font-family: 'Poppins', sans-serif;
+    font-family: 'Poppins', sans-serif;
 }
 
 body {
-  @apply min-h-screen w-full m-0 p-0;
-  -webkit-font-smoothing: antialiased;
+    @apply min-h-screen w-full m-0 p-0;
+    -webkit-font-smoothing: antialiased;
 }
 
 div#app {
-  @apply w-full min-h-screen flex flex-col;
+    @apply w-full min-h-screen flex flex-col;
 }
 
 main {
-  @apply flex-1;
+    @apply flex-1;
 }
