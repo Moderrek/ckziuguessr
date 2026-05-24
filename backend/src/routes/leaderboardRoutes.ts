@@ -1,5 +1,5 @@
 import {Router} from 'express';
-import { getDatabase} from "../db";
+import { getDatabase} from "../database";
 
 type LeaderboardEntry = {
   nickname: string;

@@ -1,18 +1,18 @@
 import sqlite3 from "sqlite3";
-import {open, Database} from "sqlite";
+import { open, Database } from "sqlite";
 import logger from "./utils/logger";
 
 let db: Database | undefined;
 
 logger.info("Starting db");
 const dbPromise = open({
-  filename: 'database.db',
-  driver: sqlite3.Database
+    filename: 'database.db',
+    driver: sqlite3.Database
 }).then(async (d) => {
-  db = d;
-  logger.info("Openned db");
+    db = d;
+    logger.info("Openned db");
 
-  await d.run(`
+    await d.run(`
       CREATE TABLE IF NOT EXISTS scores
       (
           id    INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -20,7 +20,7 @@ const dbPromise = open({
           score INT  NOT NULL
       )
   `)
-  await d.run(`
+    await d.run(`
    CREATE VIEW IF NOT EXISTS
     leaderboard AS
    SELECT 
@@ -30,9 +30,9 @@ const dbPromise = open({
    ORDER BY score DESC LIMIT 5
   `);
 
-  return d;
+    return d;
 });
 
 export async function getDatabase(): Promise<Database> {
-  return db ?? await dbPromise;
+    return db ?? await dbPromise;
 }
