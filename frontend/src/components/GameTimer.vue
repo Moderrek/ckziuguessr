@@ -13,12 +13,28 @@ const emit = defineEmits(['timer-end']);
 
 const secondsLeft = ref(0);
 const timerInterval = ref(null);
+const hasEmittedEnd = ref(false);
+
+function clearTimer() {
+  if (timerInterval.value) {
+    clearInterval(timerInterval.value);
+    timerInterval.value = null;
+  }
+}
+
+function finishTimer() {
+  if (hasEmittedEnd.value) return;
+  hasEmittedEnd.value = true;
+  clearTimer();
+  emit('timer-end');
+}
 
 watch(() => props.targetTimestamp, () => {
+  hasEmittedEnd.value = false;
   updateSecondsLeft();
-  if (timerInterval.value) clearInterval(timerInterval.value);
+  clearTimer();
   timerInterval.value = setInterval(updateSecondsLeft, 1000);
-})
+}, { immediate: true })
 
 function updateSecondsLeft() {
   const now = Date.now();
@@ -26,23 +42,17 @@ function updateSecondsLeft() {
   const diff = Math.max(0, Math.floor((props.targetTimestamp - now) / 1000));
   secondsLeft.value = diff;
 
-  if (diff <= 0 && timerInterval.value) {
-    clearInterval(timerInterval.value);
-    timerInterval.value = null;
-    emit('timer-end');
+  if (diff <= 0) {
+    finishTimer();
   }
 }
 
 onMounted(() => {
   updateSecondsLeft();
-  timerInterval.value = setInterval(() => {
-    updateSecondsLeft();
-  }, 1000);
 });
 
 onBeforeUnmount(() => {
-  if (timerInterval.value)
-    clearInterval(timerInterval.value);
+  clearTimer();
 });
 </script>
 

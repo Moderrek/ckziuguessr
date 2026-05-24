@@ -21,12 +21,17 @@
 -->
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import Map from '@/components/Map.vue'
 import Marker from '@/components/Marker.vue'
 import DashedLine from '@/components/DashedLine.vue'
+import GameModalShell from '@/components/ui/GameModalShell.vue'
+import GameActionButton from '@/components/ui/GameActionButton.vue'
 
-defineProps({
+const animatedPoints = ref(0)
+const showMarkers = ref(false)
+
+const props = defineProps({
     roundNumber: {
         type: Number,
         required: true,
@@ -73,64 +78,91 @@ const localMapSize = ref({ width: 320, height: 240 })
 function handleMapSize(size) {
   localMapSize.value = size
 }
+
+// Format distance - show km if > 1000m
+const formattedDistance = computed(() => {
+  if (props.distance > 1000) {
+    return `${(props.distance / 1000).toFixed(2)} km`
+  }
+  return `${props.distance.toFixed(2)} m`
+})
+
+// Countup animation for points
+onMounted(() => {
+  let current = 0
+  const target = props.points
+  const increment = target / 30
+  const interval = 50
+  
+  const timer = setInterval(() => {
+    current += increment
+    if (current >= target) {
+      animatedPoints.value = target
+      clearInterval(timer)
+      showMarkers.value = true
+    } else {
+      animatedPoints.value = Math.floor(current)
+    }
+  }, interval)
+})
 </script>
 
 <template>
-    <div
-        class="bg-white rounded-3xl shadow-2xl max-w-xl w-full p-8 space-y-6 border-4 border-blue-100 text-gray-800 animate-fade-in">
+    <GameModalShell>
         <!-- Title -->
-        <h2 class="text-3xl text-blue-600 font-bold text-center">
+        <h2 class="text-xl md:text-3xl text-blue-600 font-bold text-center sticky top-0 bg-white py-2">
             Wynik rundy [{{ roundNumber }} / {{ totalRounds }}]
         </h2>
 
         <!-- Results Summary -->
-        <div class="max-w-md mx-auto bg-white shadow-xl rounded-2xl p-6 text-center space-y-4">
+        <div class="max-w-sm mx-auto bg-white shadow-lg rounded-xl p-3 md:p-6 text-center space-y-1 md:space-y-4 border-l-4 border-blue-500">
             <!-- Points -->
-            <div class="text-gray-700 text-lg">
+            <div class="text-gray-700 text-base md:text-lg">
                 Otrzymane punkty:
                 <br />
-                <span class="text-green-600 font-bold text-2xl">{{ points }} pkt</span>
-                <span class="text-gray-500 text-sm">/ 5000 pkt</span>
+                <span class="text-green-600 font-bold text-xl md:text-2xl">{{ animatedPoints }} pkt</span>
+                <br />
+                <span class="text-gray-500 text-xs md:text-sm">/ 5000 pkt</span>
             </div>
 
             <!-- Distance -->
-            <div v-if="distance !== null" class="text-gray-600">
-                📍 Odległość od celu:
+            <div v-if="distance !== null" class="text-gray-600 text-sm md:text-base">
+                📍 Odległość:
                 <br />
-                <span class="font-medium text-gray-800">{{ distance.toFixed(2) }} m</span>
+                <span class="font-medium text-gray-800 text-base md:text-lg">{{ formattedDistance }}</span>
             </div>
 
             <!-- Time -->
-            <div class="text-gray-600">
-                ⏱️ Czas reakcji:
+            <div class="text-gray-600 text-sm md:text-base">
+                ⏱️ Czas:
                 <br />
-                <span class="font-medium text-gray-800">{{ (time / 1000).toFixed(2) }} s</span>
+                <span class="font-medium text-gray-800 text-base md:text-lg">{{ (time / 1000).toFixed(2) }} s</span>
             </div>
         </div>
 
         <!-- Map with Markers -->
-        <div class="rounded-xl space-y-3 relative">
+        <div class="rounded-lg space-y-2 md:space-y-3 relative">
             <!-- Round Map Display -->
-            <div class="bg-white rounded-xl p-4 relative shadow-inner border border-gray-200">
+            <div class="bg-white rounded-lg p-2 md:p-4 relative shadow-inner border border-gray-200">
                 <div class="relative">
                     <Map @map-size="handleMapSize" />
 
                     <!-- Player's Guess (Red) -->
-                    <Marker v-if="marker" :x="marker.x" :y="marker.y" color="#FF0000" :map-width="localMapSize.width"
-                        :map-height="localMapSize.height" size="16px" />
+                    <Marker v-if="marker && showMarkers" :x="marker.x" :y="marker.y" color="#FF0000" :map-width="localMapSize.width"
+                        :map-height="localMapSize.height" size="16px" class="animate-fade-in" />
 
                     <!-- Correct Answer (Green) -->
-                    <Marker v-if="markerCorrect" :x="markerCorrect.x" :y="markerCorrect.y" color="#00FF00"
-                        :map-width="localMapSize.width" :map-height="localMapSize.height" size="16px" />
+                    <Marker v-if="markerCorrect && showMarkers" :x="markerCorrect.x" :y="markerCorrect.y" color="#00FF00"
+                        :map-width="localMapSize.width" :map-height="localMapSize.height" size="16px" class="animate-fade-in" />
 
                     <!-- Line Between Points -->
-                    <DashedLine v-if="marker && markerCorrect" :x1="marker.x" :y1="marker.y" :x2="markerCorrect.x"
+                    <DashedLine v-if="marker && markerCorrect && showMarkers" :x1="marker.x" :y1="marker.y" :x2="markerCorrect.x"
                         :y2="markerCorrect.y" :map-width="localMapSize.width" :map-height="localMapSize.height" />
                 </div>
             </div>
 
             <!-- Map Legend -->
-            <div class="bg-gray-100 rounded-xl p-3 text-sm text-gray-700 space-y-2">
+            <div class="bg-gray-100 rounded-lg p-2 md:p-3 text-xs md:text-sm text-gray-700 space-y-1">
                 <div class="flex items-center gap-2">
                     <div class="w-3 h-3 rounded-full bg-red-500" />
                     <span>Twoja odpowiedź</span>
@@ -142,12 +174,11 @@ function handleMapSize(size) {
             </div>
 
             <!-- Next Round Button -->
-            <div class="text-center">
-                <button id="nextRound" :disabled="isLoading" @click="$emit('next-round')"
-                    class="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 disabled:cursor-wait text-white text-lg px-6 py-3 rounded-full font-semibold transition-all duration-200">
+            <div class="text-center py-2">
+                <GameActionButton id="nextRound" variant="primary" size="lg" :disabled="isLoading" @click="$emit('next-round')">
                     Następna runda
-                </button>
+                </GameActionButton>
             </div>
         </div>
-    </div>
+    </GameModalShell>
 </template>

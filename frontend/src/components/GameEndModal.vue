@@ -25,13 +25,15 @@
 -->
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import Map from '@/components/Map.vue'
 import Marker from '@/components/Marker.vue'
 import DashedLine from '@/components/DashedLine.vue'
 import Spinner from '@/components/Spinner.vue'
 import LinkIcon from '@/icons/LinkIcon.vue'
 import GamepadIcon from '@/icons/GamepadIcon.vue'
+import GameModalShell from '@/components/ui/GameModalShell.vue'
+import GameActionButton from '@/components/ui/GameActionButton.vue'
 
 const props = defineProps({
     totalPoints: {
@@ -95,80 +97,100 @@ const isSaveDisabled = computed(() => props.isSavingScore || props.savedScore)
 
 // Local map size state
 const localMapSize = ref({ width: 320, height: 240 })
+const animatedPoints = ref(0)
+const showMarkers = ref(false)
 
 function handleMapSize(size) {
     localMapSize.value = size
 }
+
+// Countup animation for points
+onMounted(() => {
+  let current = 0
+  const target = props.totalPoints
+  const increment = target / 40
+  const interval = 40
+  
+  const timer = setInterval(() => {
+    current += increment
+    if (current >= target) {
+      animatedPoints.value = target
+      clearInterval(timer)
+      showMarkers.value = true
+    } else {
+      animatedPoints.value = Math.floor(current)
+    }
+  }, interval)
+})
 </script>
 
 <template>
-    <div
-        class="bg-white rounded-3xl shadow-2xl max-w-xl w-full p-8 space-y-6 border-4 border-blue-100 text-gray-800 animate-fade-in">
+    <GameModalShell>
         <!-- Title -->
-        <h2 class="text-3xl text-blue-600 font-bold text-center">
+        <h2 class="text-xl md:text-3xl text-blue-600 font-bold text-center sticky top-0 bg-white py-2">
             Podsumowanie gry
         </h2>
 
         <!-- Final Score Display -->
-        <div class="text-gray-700 text-lg text-center">
-            <div class="text-green-600 font-bold text-3xl">
-                {{ totalPoints }} pkt
+        <div class="text-gray-700 text-base md:text-lg text-center bg-blue-50 rounded-lg p-2 md:p-4 border-l-4 border-blue-500">
+            <div class="text-green-600 font-bold text-2xl md:text-3xl">
+                {{ animatedPoints }} pkt
             </div>
-            <div class="text-gray-500 text-sm">
+            <div class="text-gray-500 text-xs md:text-sm">
                 / {{ maxPoints }} pkt ({{ scorePercentage }}%)
             </div>
         </div>
 
         <!-- Final Map with Markers -->
-        <div class="rounded-xl space-y-3 relative">
+        <div class="rounded-lg space-y-2 md:space-y-3 relative">
             <div>
                 <!-- Final Map with Markers -->
-                <div class="bg-white rounded-xl p-4 relative shadow-inner border border-gray-200">
+                <div class="bg-white rounded-lg p-2 md:p-4 relative shadow-inner border border-gray-200">
                     <div class="relative">
                         <Map @map-size="handleMapSize" />
 
                         <!-- Player's Last Guess (Red) -->
-                        <Marker v-if="marker" :x="marker.x" :y="marker.y" color="#FF0000"
-                            :map-width="localMapSize.width" :map-height="localMapSize.height" size="16px" />
+                        <Marker v-if="marker && showMarkers" :x="marker.x" :y="marker.y" color="#FF0000"
+                            :map-width="localMapSize.width" :map-height="localMapSize.height" size="16px" class="animate-fade-in" />
 
                         <!-- Correct Answer (Green) -->
-                        <Marker v-if="markerCorrect" :x="markerCorrect.x" :y="markerCorrect.y" color="#00FF00"
-                            :map-width="localMapSize.width" :map-height="localMapSize.height" size="16px" />
+                        <Marker v-if="markerCorrect && showMarkers" :x="markerCorrect.x" :y="markerCorrect.y" color="#00FF00"
+                            :map-width="localMapSize.width" :map-height="localMapSize.height" size="16px" class="animate-fade-in" />
 
                         <!-- Line Between Points -->
-                        <DashedLine v-if="marker && markerCorrect" :x1="marker.x" :y1="marker.y" :x2="markerCorrect.x"
+                        <DashedLine v-if="marker && markerCorrect && showMarkers" :x1="marker.x" :y1="marker.y" :x2="markerCorrect.x"
                             :y2="markerCorrect.y" :map-width="localMapSize.width" :map-height="localMapSize.height" />
                     </div>
                 </div>
 
                 <!-- Score Submission Section -->
-                <div class="bg-gray-100 rounded-xl p-4 space-y-3">
-                    <h3 class="font-semibold text-lg">
-                        Zapisz swój wynik:
+                <div class="bg-gray-100 rounded-lg p-2 md:p-4 space-y-2">
+                    <h3 class="font-semibold text-sm md:text-lg">
+                        Zapisz wynik:
                     </h3>
 
                     <!-- Nickname Input -->
                     <input type="text" placeholder="Twoja nazwa" :value="nickname"
                         @input="emit('update:nickname', $event.target.value)" :disabled="isSaveDisabled" minlength="4"
                         maxlength="25"
-                        class="shadow appearance-none border border-gray-400 hover:border-blue-500 rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:border-blue-600 disabled:bg-gray-200" />
+                        class="shadow appearance-none border border-gray-400 hover:border-blue-500 rounded w-full py-1.5 md:py-2 px-2 md:px-3 text-sm md:text-base text-gray-700 leading-tight focus:outline-none focus:border-blue-600 disabled:bg-gray-200" />
 
                     <!-- Save Button -->
                     <button :disabled="isSaveDisabled" @click="emit('save-score')"
-                        class="rounded-full px-4 py-2 bg-blue-600 text-white font-semibold hover:bg-blue-700 disabled:bg-blue-800 disabled:cursor-not-allowed flex items-center justify-center gap-2 w-full transition-colors">
+                        class="rounded-lg md:rounded-full px-3 md:px-4 py-1.5 md:py-2 bg-blue-600 text-white font-semibold text-sm md:text-base hover:bg-blue-700 disabled:bg-blue-800 disabled:cursor-not-allowed flex items-center justify-center gap-2 w-full transition-colors">
                         <Spinner :loading="isSavingScore" class="inline-block size-5" />
                         {{ saveButtonText }}
                     </button>
 
                     <!-- Server Message -->
-                    <p v-if="savingScoreMessage" class="text-sm text-gray-800">
+                    <p v-if="savingScoreMessage" class="text-xs md:text-sm text-gray-800 text-center">
                         {{ savingScoreMessage }}
                     </p>
                 </div>
             </div>
 
             <!-- Info Section -->
-            <div class="bg-blue-50 rounded-xl p-4 text-sm text-gray-700">
+            <div class="bg-blue-50 rounded-lg p-2 md:p-4 text-xs md:text-sm text-gray-700 border-l-4 border-blue-500">
                 <p>
                     Jeżeli chcesz aby twój wynik był widoczny w tablicy najwyższych wyników zapisz swój wynik z
                     twoją nazwą!
@@ -176,18 +198,19 @@ function handleMapSize(size) {
             </div>
 
             <!-- Action Buttons -->
-            <div class="text-center flex flex-row justify-between gap-2">
+            <div class="flex flex-col gap-2 py-2">
                 <RouterLink id="homePage" to="/"
-                    class="flex-1 bg-green-600 hover:bg-green-700 disabled:bg-green-800 disabled:cursor-wait text-white text-lg px-6 py-3 rounded-full font-semibold transition-all duration-200 flex flex-row items-center justify-center gap-2">
-                    <LinkIcon class="size-5" />
-                    Strona główna
+                    class="flex-1 bg-green-600 hover:bg-green-700 text-white text-xs md:text-sm px-3 md:px-6 py-2 md:py-3 rounded-lg md:rounded-full font-semibold transition-all duration-200 flex flex-row items-center justify-center gap-2 w-full">
+                    <LinkIcon class="size-3 md:size-5" />
+                    <span>Strona główna</span>
                 </RouterLink>
-                <button id="newGame" :disabled="isLoading" @click="emit('new-game')"
-                    class="flex-1 bg-green-600 hover:bg-green-700 disabled:bg-green-800 disabled:cursor-wait text-white text-lg px-6 py-3 rounded-full font-semibold transition-all duration-200 flex flex-row items-center justify-center gap-2">
-                    <GamepadIcon class="size-5" />
-                    Nowa gra
-                </button>
+                <GameActionButton id="newGame" variant="success" size="md" :disabled="isLoading" @click="emit('new-game')">
+                    <template #icon>
+                        <GamepadIcon class="size-3 md:size-5" />
+                    </template>
+                    <span>Nowa gra</span>
+                </GameActionButton>
             </div>
         </div>
-    </div>
+    </GameModalShell>
 </template>

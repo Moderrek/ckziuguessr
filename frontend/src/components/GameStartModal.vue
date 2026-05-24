@@ -13,6 +13,8 @@
 
 <script setup>
 import GamepadIcon from '@/icons/GamepadIcon.vue'
+import GameModalShell from '@/components/ui/GameModalShell.vue'
+import GameActionButton from '@/components/ui/GameActionButton.vue'
 
 defineProps({
   isLoading: {
@@ -25,64 +27,65 @@ defineEmits(['start-game'])
 </script>
 
 <template>
-  <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full p-8 space-y-6 border-4 border-blue-100 text-gray-800 animate-fade-in">
+  <GameModalShell>
     <!-- Title -->
-    <h2 class="text-3xl text-blue-600 font-bold text-center">
+    <h2 class="text-xl md:text-3xl text-blue-600 font-bold text-center sticky top-0 bg-white py-2">
       Witaj w CKZiU Guessr!
     </h2>
 
     <!-- Game Description -->
-    <p class="text-center text-gray-600">
+    <p class="text-center text-gray-600 text-sm md:text-base">
       Twoim zadaniem jest zgadnąć, gdzie na terenie szkoły zostało zrobione zdjęcie. Masz 5 rund – jedno zdjęcie w każdej.
       Im bliżej trafisz, tym więcej punktów!
     </p>
 
     <!-- How to Play Section -->
-    <div class="bg-gray-100 rounded-xl p-4 space-y-3">
-      <h3 class="font-semibold text-lg">
-        Jak grać? Krok po kroku:
+    <div class="bg-gray-100 rounded-lg md:rounded-xl p-3 md:p-4 space-y-2 md:space-y-3">
+      <h3 class="font-semibold text-base md:text-lg">
+        Jak grać?
       </h3>
 
-      <div class="space-y-2 text-sm">
+      <div class="space-y-1.5 text-xs md:text-sm">
         <p>
-          👁️ <strong>Krok 1:</strong> Obejrzyj zdjęcie, które pojawi się na górze ekranu.
+          👁️ <strong>Krok 1:</strong> Obejrzyj zdjęcie.
         </p>
         <p>
-          🖱️ <strong>Krok 2:</strong> Najedź myszką na mapę – powiększy się, żebyś mógł <strong>kliknąć</strong> precyzyjnie.
+          🖱️ <strong>Krok 2:</strong> Najedź na mapę (desktop).
         </p>
         <p>
-          📍 <strong>Krok 3:</strong> Kliknij miejsce na mapie, gdzie Twoim zdaniem wykonano zdjęcie.
+          📍 <strong>Krok 3:</strong> Kliknij na mapie.
         </p>
         <p>
-          ✅ <strong>Krok 4:</strong> Po kliknięciu pojawi się
-          <span class="text-green-600 font-semibold">przycisk „Zatwierdź lokalizację"</span>.
-          Kliknij go!
+          ✅ <strong>Krok 4:</strong> Kliknij „Zatwierdź".
         </p>
         <p>
-          ⏱️ <strong>Krok 5:</strong> Masz 30 sekund na każdą rundę. Po czasie odpowiedź zostanie zablokowana.
+          ⏱️ <strong>Krok 5:</strong> Masz 30 sekund/rundę.
         </p>
       </div>
     </div>
 
     <!-- Game Goal Section -->
-    <div class="bg-blue-50 rounded-xl p-4 text-sm text-gray-700">
+    <div class="bg-blue-50 rounded-lg md:rounded-xl p-3 md:p-4 text-xs md:text-sm text-gray-700 border-l-4 border-blue-500">
       <p>
-        🎯 Celem gry jest zdobycie jak największej liczby punktów. Po 5 rundach zobaczysz swój wynik
-        i możesz wpisać nick do rankingu!
+        🎯 Zdobądź punkty i wpisz nick do rankingu!
       </p>
     </div>
 
     <!-- Start Button -->
-    <div class="text-center flex items-center justify-center">
-      <button
+    <div class="text-center flex items-center justify-center py-2">
+      <GameActionButton
         id="startGame"
+        variant="success"
+        size="lg"
+        :full-width="false"
         :disabled="isLoading"
         @click="$emit('start-game')"
-        class="bg-green-600 hover:bg-green-700 disabled:bg-green-800 disabled:cursor-wait text-white text-lg px-6 py-3 rounded-full font-semibold transition-all duration-200 flex flex-row items-center gap-2"
       >
-        <GamepadIcon class="size-6" />
+        <template #icon>
+          <GamepadIcon class="size-4 md:size-6" />
+        </template>
         Rozpocznij grę
-      </button>
+      </GameActionButton>
     </div>
-  </div>
+  </GameModalShell>
 </template>

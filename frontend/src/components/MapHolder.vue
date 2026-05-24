@@ -13,8 +13,21 @@ function setHovered(value) {
 </script>
 
 <template>
-  <div class="absolute right-5 top-5 p-2 bg-indigo-700/40 hover:bg-indigo-700 transition-all transition-duration-300 rounded-lg select-none">
-    <div class="relative bg-[#00000011]" :style="{ height: isHovered ? '600px' : '240px'}" @mouseenter="setHovered(true)" @mouseleave="setHovered(false)">
+  <!-- Desktop Version -->
+  <div class="hidden md:block absolute right-5 top-5 p-2 bg-indigo-700/40 hover:bg-indigo-700 transition-all rounded-lg select-none z-30">
+    <div 
+      class="relative bg-[#00000011]" 
+      :style="{ height: isHovered ? '600px' : '240px', width: isHovered ? '800px' : '320px'}" 
+      @mouseenter="setHovered(true)" 
+      @mouseleave="setHovered(false)"
+    >
+      <slot/>
+    </div>
+  </div>
+
+  <!-- Mobile Version -->
+  <div class="block md:hidden absolute inset-0 p-2 z-10">
+    <div class="relative w-full h-full bg-[#00000011] rounded-lg">
       <slot/>
     </div>
   </div>

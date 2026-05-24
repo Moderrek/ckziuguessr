@@ -31,9 +31,15 @@ function handleMapResize(size) {
 }
 
 function handleTimerEnd() {
-  if (!game.isRoundEnded.value && game.marker.value) {
-    game.submitRound()
+  if (game.isRoundEnded.value) {
+    return
   }
+
+  if (!game.marker.value) {
+    game.marker.value = { x: 0, y: 0 }
+  }
+
+  game.submitRound()
 }
 </script>
 
@@ -80,7 +86,7 @@ function handleTimerEnd() {
     <!-- Modal Overlay -->
     <div
       v-if="showModals"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 px-4 py-8 backdrop-blur-sm"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 px-2 py-4 md:px-4 md:py-8 backdrop-blur-sm overflow-y-auto"
     >
       <!-- Start Game Modal -->
       <GameStartModal

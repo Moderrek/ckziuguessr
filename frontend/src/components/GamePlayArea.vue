@@ -29,6 +29,8 @@ import Map from '@/components/Map.vue'
 import Marker from '@/components/Marker.vue'
 import DashedLine from '@/components/DashedLine.vue'
 import MapHolder from '@/components/MapHolder.vue'
+import MapModal from '@/components/MapModal.vue'
+import GameActionButton from '@/components/ui/GameActionButton.vue'
 
 defineProps({
     placeId: {
@@ -71,6 +73,7 @@ const emit = defineEmits(['marker-selected', 'submit-round', 'next-round', 'new-
 const hovered = ref(false)
 const mapWidth = ref(320)
 const mapHeight = ref(240)
+const showMapModal = ref(false)
 
 // Dynamic map size based on hover
 const currentMapWidth = () => (hovered.value ? 800 : mapWidth.value)
@@ -90,55 +93,84 @@ const currentMarkerSize = () => (hovered.value ? '16px' : '12px')
     </div>
 
     <!-- Main Game Area -->
-    <main class="relative w-full h-[calc(100vh-56px)] flex flex-col m-0 p-0">
-            <!-- Map Holder -->
-            <MapHolder @hovered="hovered = $event">
-                <!-- Map Component -->
-                <Map :can-mark="!isRoundEnded" @selected="emit('marker-selected', $event)" />
+    <main class="relative w-full h-[calc(100vh-3.5rem)] md:h-[calc(100vh-56px)] flex flex-col m-0 p-0">
+            <!-- Desktop: Map Holder with hover -->
+            <div class="hidden md:block flex-1">
+                <MapHolder @hovered="hovered = $event">
+                    <!-- Map Component -->
+                    <Map :can-mark="!isRoundEnded" @selected="emit('marker-selected', $event)" />
 
-                <!-- Player's Guess Marker (Red) -->
-                <Marker v-if="marker" :x="marker.x" :y="marker.y" color="#FF0000" :map-width="currentMapWidth()"
-                    :map-height="currentMapHeight()" :size="currentMarkerSize()" />
+                    <!-- Player's Guess Marker (Red) -->
+                    <Marker v-if="marker" :x="marker.x" :y="marker.y" color="#FF0000" :map-width="currentMapWidth()"
+                        :map-height="currentMapHeight()" :size="currentMarkerSize()" />
 
-                <!-- Correct Answer Marker (Green) - shown after round ends -->
-                <Marker v-if="isRoundEnded && markerCorrect" :x="markerCorrect.x" :y="markerCorrect.y" color="#00FF00"
-                    :map-width="currentMapWidth()" :map-height="currentMapHeight()" :size="currentMarkerSize()" />
+                    <!-- Correct Answer Marker (Green) - shown after round ends -->
+                    <Marker v-if="isRoundEnded && markerCorrect" :x="markerCorrect.x" :y="markerCorrect.y" color="#00FF00"
+                        :map-width="currentMapWidth()" :map-height="currentMapHeight()" :size="currentMarkerSize()" />
 
-                <!-- Distance Line - shown after round ends -->
-                <DashedLine v-if="isRoundEnded && marker && markerCorrect" :x1="marker.x" :y1="marker.y"
-                    :x2="markerCorrect.x" :y2="markerCorrect.y" :map-width="currentMapWidth()"
-                    :map-height="currentMapHeight()" />
+                    <!-- Distance Line - shown after round ends -->
+                    <DashedLine v-if="isRoundEnded && marker && markerCorrect" :x1="marker.x" :y1="marker.y"
+                        :x2="markerCorrect.x" :y2="markerCorrect.y" :map-width="currentMapWidth()"
+                        :map-height="currentMapHeight()" />
 
-                <!-- Help Text -->
-                <p v-if="!hovered && !isRoundEnded" class="mt-4 bg-indigo-100 rounded-full px-2 py-1 text-center">
-                    Najedź na mapę, aby zaznaczyć lokację
-                </p>
-            </MapHolder>
+                    <!-- Help Text -->
+                    <p v-if="!hovered && !isRoundEnded" class="mt-4 bg-indigo-100 rounded-full px-2 py-1 text-center text-sm">
+                        Najedź na mapę, aby zaznaczyć lokację
+                    </p>
+                </MapHolder>
+            </div>
+
+            <!-- Mobile: Map Button + Modal -->
+            <div class="block md:hidden flex-1">
+                <button 
+                    v-if="!showMapModal"
+                    @click="showMapModal = true"
+                    :disabled="isRoundEnded"
+                    class="fixed bottom-4 left-4 z-20 h-12 w-12 rounded-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 disabled:cursor-not-allowed text-white shadow-lg transition-all duration-200 flex items-center justify-center text-xl">
+                    🗺️
+                </button>
+            </div>
+
+            <!-- Map Modal for Mobile -->
+            <MapModal 
+                v-if="showMapModal"
+                :marker="marker"
+                :is-round-ended="isRoundEnded"
+                @marker-selected="emit('marker-selected', $event)"
+                @submit-round="emit('submit-round'); showMapModal = false"
+                @close="showMapModal = false"
+            />
 
             <!-- Round Number Display -->
             <div class="absolute top-0 left-0">
-                <p class="text-white drop-shadow font-bold text-4xl ml-4 mt-2">
-                    <span class="text-5xl">{{ roundNumber }} </span>/ 5
+                <p class="text-white drop-shadow font-bold text-2xl md:text-4xl ml-2 md:ml-4 mt-1 md:mt-2">
+                    <span class="text-3xl md:text-5xl">{{ roundNumber }} </span>/ 5
                 </p>
             </div>
 
             <!-- Control Buttons -->
-            <div class="absolute bottom-0 right-0 p-8 flex flex-col-reverse gap-4">
+            <div class="absolute bottom-0 right-0 p-3 md:p-8 flex flex-col-reverse gap-2 md:gap-4">
                 <!-- Submit Button - shown when marker is selected -->
-                <button v-if="marker && !isRoundEnded" :disabled="isLoading" @click="emit('submit-round')"
-                    class="rounded-full bg-gradient-to-b from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 px-12 py-4 font-semibold text-xl text-white shadow-md hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+                <GameActionButton
+                    v-if="marker && !isRoundEnded"
+                    :disabled="isLoading"
+                    variant="gradientSuccess"
+                    size="lg"
+                    :full-width="false"
+                    @click="emit('submit-round')"
+                >
                     Zatwierdź lokalizację
-                </button>
+                </GameActionButton>
 
                 <!-- Next Round Button - shown after round ends -->
                 <button v-if="isRoundEnded && !isGameEnded" :disabled="isLoading" @click="emit('next-round')"
-                    class="rounded-full bg-gradient-to-b from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-12 py-4 font-semibold text-xl text-white shadow-md hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+                    class="rounded-full bg-gradient-to-b from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-4 md:px-12 py-2 md:py-4 font-semibold text-sm md:text-xl text-white shadow-md hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap">
                     Następna runda
                 </button>
 
                 <!-- New Game Button - shown when game ends -->
                 <button v-if="isGameEnded" :disabled="isLoading" @click="emit('new-game')"
-                    class="rounded-full bg-gradient-to-b from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-12 py-4 font-semibold text-xl text-white shadow-md hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+                    class="rounded-full bg-gradient-to-b from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-4 md:px-12 py-2 md:py-4 font-semibold text-sm md:text-xl text-white shadow-md hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap">
                     Rozpocznij nową grę
                 </button>
             </div>
@@ -158,6 +190,13 @@ const currentMarkerSize = () => (hovered.value ? '16px' : '12px')
 
     to {
         opacity: 1;
+    }
+}
+
+/* Mobile responsiveness */
+@media (max-width: 480px) {
+    main {
+        height: calc(100vh - 3.5rem) !important;
     }
 }
 </style>
