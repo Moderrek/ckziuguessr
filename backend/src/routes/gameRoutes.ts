@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import { calculatePoints, createGame, getGame } from "../game";
 import logger from "../utils/logger";
-import places from "../../data/places.json";
 import { getDatabase } from "../database";
 import { Timestamp } from '../utils/time';
 import { ROUND_TIME_MS } from '../constants';
+import { Place, places } from '../places';
 
 const router = Router();
 
@@ -101,7 +101,7 @@ router.post('/:id/round', (req, res) => {
     const elapsed = Date.now() - gameRound.startedAt;
     logger.info(`Elapsed round for ${elapsed}ms`);
 
-    const place = places[gameRound.placeId];
+    const place: Place = places[gameRound.placeId];
 
     if (x === null || x === undefined || x === 'null' || x === 'undefined') {
         game.currentRound++;

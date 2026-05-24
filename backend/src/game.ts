@@ -1,8 +1,9 @@
 import { v4 as uuidv4 } from 'uuid';
-import places from '../data/places.json';
 import { MAX_POINTS_PER_ROUND, MAX_ROUNDS, PERFECT_RADIUS_METERS, SCORE_DECAY_METERS } from "./constants";
 import logger from "./utils/logger";
 import { Timestamp } from './utils/time';
+import { places } from './places';
+import assert from 'assert';
 
 /**
  * GameRound represents a single round of the game,
@@ -45,6 +46,9 @@ export interface Game {
 export const games = new Map<GameId, Game>();
 
 export function createGame(): Game {
+    assert(places.length > 0, "No places available to create a game. Please check the data/places directory.");
+    assert(MAX_ROUNDS > 0, "MAX_ROUNDS must be greater than 0 to create a game.");
+
     const uuid: GameId = uuidv4();
 
     const rounds: GameRound[] = Array.from({ length: MAX_ROUNDS }, () => ({
